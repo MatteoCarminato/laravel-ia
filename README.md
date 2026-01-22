@@ -1,59 +1,486 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 🚀 Laravel IA - Projeto de Automação de Módulos com IA
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <strong>Framework Laravel com Sistema de Agentes IA para Geração e Validação Automática de Módulos</strong>
 </p>
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 📌 O Que é Este Projeto?
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Laravel IA** é um sistema inteligente de geração, documentação e validação de módulos Laravel usando arquitetura **Service-per-Action**. O projeto utiliza **agentes IA** (Antigravity) para automatizar tarefas repetitivas de desenvolvimento, garantindo qualidade, consistência e conformidade arquitetural.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Objetivo Principal
+Acelerar o desenvolvimento de aplicações Laravel mantendo altos padrões de qualidade, arquitetura limpa e documentação atualizada automaticamente.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## 🎯 Recursos Principais
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- ✅ **Geração Automática de Módulos** - Crie módulos completos com um comando
+- ✅ **Validação Arquitetural** - Garanta conformidade com padrões do projeto
+- ✅ **Documentação Auto-Gerada** - Documentação técnica em tempo real
+- ✅ **Diagramas Mermaid** - Visualize fluxos e arquitetura
+- ✅ **Code Review Automático** - Análise de qualidade do código
+- ✅ **Auditoria Completa** - Valide o projeto inteiro
+- ✅ **API RESTful** - Service-per-Action architecture
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## 🤖 Agentes Disponíveis
 
-### Premium Partners
+### 1. **Generate Module Agent** 
+**Comando**: `@generate-module`
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Cria um módulo completo (Model, Controller, Services, Routes) seguindo o padrão do projeto.
 
-## Contributing
+**O que faz:**
+- Gera Model + Migration + Factory + Seeder
+- Cria Controller Resource com padrão thin
+- Implementa 3 Services (Store, Update, Delete)
+- Registra rotas RESTful
+- Respeita padrão Service-per-Action
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Exemplo de uso:**
+```bash
+@generate-module Product
+```
 
-## Code of Conduct
+**Resultado:**
+```
+✅ Model: app/Models/Product.php
+✅ Controller: app/Http/Controllers/ProductController.php
+✅ Services: app/Services/Product/{Store|Update|Delete}ProductService.php
+✅ Routes: Route::resource('products', ProductController::class)
+✅ Database: migration + factory + seeder
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+### 2. **Architecture Guardian** 
+**Comando**: `@architecture-guardian`
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Valida se o código respeita as regras arquiteturais do projeto.
 
-## License
+**O que faz:**
+- Verifica Controllers finos (sem lógica de negócio)
+- Valida Services com método execute()
+- Confirma uma Service por ação
+- Detecta violações de padrão
+- Relata inconsistências
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Regras Validadas:**
+- ✅ Controllers: sem DB direto, sem instanciação de Models
+- ✅ Services: método execute(), sem Request/Auth
+- ✅ Models: apenas domínio, sem lógica de fluxo
+- ✅ Routes: sem closures com lógica
+- ✅ Injeção de dependência correta
+
+**Exemplo de uso:**
+```bash
+@architecture-guardian
+```
+
+**Resultado:**
+```
+✅ Arquitetura Respeitada
+├─ Controllers: 100% conforme
+├─ Services: 100% conforme
+├─ Models: 100% conforme
+├─ Routes: 100% conforme
+└─ 0 violações encontradas
+```
+
+---
+
+### 3. **Module Documenter** 
+**Comando**: `@module-documenter`
+
+Cria documentação técnica completa para um módulo.
+
+**O que faz:**
+- Documenta propósito do módulo
+- Lista todas as rotas
+- Descreve responsabilidades do Controller
+- Detalha cada Service
+- Explica fluxo de dados
+- Documenta validações
+
+**Resultado:**
+```
+docs/modules/{Module}.md
+├─ Propósito
+├─ Rotas RESTful
+├─ Responsabilidades
+├─ Services por Ação
+├─ Fluxo de Dados
+├─ Validações
+└─ Estrutura de Arquivos
+```
+
+**Exemplo de uso:**
+```bash
+@module-documenter Product
+```
+
+---
+
+### 4. **Module Diagrammer** 
+**Comando**: `@module-diagrammer`
+
+Gera diagramas Mermaid que visualizam a arquitetura e fluxos.
+
+**O que faz:**
+- Flow diagram (Request → Controller → Service → Model)
+- Service interaction diagram
+- Sequence diagrams (Store, Update, Destroy)
+- Class architecture diagram
+- Routes mapping diagram
+
+**Resultado:**
+```
+docs/modules/{Module}.diagram.md
+├─ 7 diagramas Mermaid
+├─ Fluxo completo visualizado
+├─ Ciclo de vida de cada ação
+└─ Arquitetura de classes
+```
+
+**Exemplo de uso:**
+```bash
+@module-diagrammer Product
+```
+
+---
+
+### 5. **Module Doc Validator** 
+**Comando**: `@module-doc-validator`
+
+Valida se a documentação está sincronizada com o código.
+
+**O que faz:**
+- Verifica se Services documentadas existem
+- Confirma rotas na documentação
+- Valida responsabilidades do Controller
+- Detecta documentação desatualizada
+- Relata inconsistências
+
+**Resultado:**
+```
+docs/modules/{Module}.validation.md
+├─ Services: OK (3/3)
+├─ Rotas: OK (5/5)
+├─ Controller: OK (5/5)
+├─ Validações: OK
+└─ 100% sincronizado
+```
+
+**Exemplo de uso:**
+```bash
+@module-doc-validator Product
+```
+
+---
+
+### 6. **PR Reviewer** 
+**Comando**: `@pr-reviewer`
+
+Faz code review automático do PR/módulo implementado.
+
+**O que faz:**
+- Analisa qualidade do código
+- Verifica conformidade arquitetural
+- Detecta code smells
+- Valida nomes e legibilidade
+- Faz sugestões de melhoria
+- Aprova ou bloqueia
+
+**Resultado:**
+```
+docs/modules/{Module}.code-review.md
+├─ Análise de Controllers
+├─ Análise de Services
+├─ Análise de Models
+├─ Code Smells: 0
+├─ Violations: 0
+└─ Status: ✅ APROVADO
+```
+
+**Exemplo de uso:**
+```bash
+@pr-reviewer
+```
+
+---
+
+### 7. **Meta-Agent** 
+**Comando**: `@meta-agent {workflow}`
+
+Coordena múltiplos agentes para executar workflows completos.
+
+**Workflows Disponíveis:**
+
+#### `generate-module` - Cria módulo completo
+```bash
+@meta-agent generate-module
+```
+Executa:
+1. Generate Module Agent
+2. Architecture Guardian
+3. Module Documenter
+4. Mermaid Diagram Agent
+
+#### `review-module` - Revisa módulo existente
+```bash
+@meta-agent review-module
+```
+Executa:
+1. Architecture Guardian
+2. PR Reviewer
+3. Module Documenter
+
+#### `sync-docs` - Sincroniza documentação
+```bash
+@meta-agent sync-docs
+```
+Executa:
+1. Doc Sync Agent
+2. Mermaid Diagram Agent
+
+#### `audit-project` - Auditoria completa do projeto
+```bash
+@meta-agent audit-project
+```
+Executa:
+1. Architecture Guardian
+2. Doc Sync Agent
+3. Mermaid Diagram Agent
+4. Module Documenter
+
+**Resultado:**
+```
+docs/AUDIT-REPORT.md
+├─ Health Check
+├─ Métricas
+├─ Conformidade
+├─ Recomendações
+└─ Score Geral
+```
+
+**Exemplo de uso:**
+```bash
+@meta-agent audit-project
+```
+
+---
+
+## 📐 Arquitetura do Projeto
+
+### Padrão Service-per-Action
+
+```
+HTTP Request
+    ↓
+ProductController (valida)
+    ↓
+StoreProductService (executa)
+    ↓
+Product Model (persiste)
+    ↓
+HTTP Response
+```
+
+### Estrutura de Diretórios
+
+```
+app/
+├─ Http/
+│  └─ Controllers/
+│     └─ ProductController.php (thin)
+├─ Models/
+│  └─ Product.php (clean)
+└─ Services/
+   └─ Product/
+      ├─ StoreProductService.php
+      ├─ UpdateProductService.php
+      └─ DeleteProductService.php
+
+database/
+├─ migrations/
+├─ factories/
+└─ seeders/
+
+routes/
+└─ web.php (resource routing)
+
+docs/
+└─ modules/
+   ├─ Product.md
+   ├─ Product.diagram.md
+   ├─ Product.validation.md
+   ├─ Product.architecture-analysis.md
+   └─ Product.code-review.md
+
+antigravity/
+├─ rules.yaml (regras arquiteturais)
+├─ commands/ (templates de geração)
+└─ agents/ (agentes IA)
+```
+
+---
+
+## 🚀 Quick Start
+
+### 1. Gerar um Novo Módulo
+
+```bash
+@generate-module User
+```
+
+Isso cria:
+- Model, Migration, Factory, Seeder
+- Controller Resource
+- 3 Services (Store, Update, Delete)
+- Rotas RESTful
+- Documentação completa
+
+### 2. Validar Arquitetura
+
+```bash
+@architecture-guardian
+```
+
+Garante conformidade com padrões.
+
+### 3. Fazer Auditoria Completa
+
+```bash
+@meta-agent audit-project
+```
+
+Valida projeto inteiro e gera relatório.
+
+---
+
+## 📊 Exemplos de Módulos
+
+### Módulo Product
+```
+✅ Model: app/Models/Product.php
+✅ Controller: app/Http/Controllers/ProductController.php
+✅ Services: 3 (Store, Update, Delete)
+✅ Routes: GET/POST/PUT/DELETE /products
+✅ Documentação: 5 arquivos
+✅ Status: Pronto para Produção
+```
+
+---
+
+## 🎓 Padrões Implementados
+
+- ✅ **Service-per-Action**: Uma Service por ação
+- ✅ **Thin Controller**: Controllers finos e limpos
+- ✅ **Dependency Injection**: Injeção de dependências
+- ✅ **Model Binding**: Resolução automática de Models
+- ✅ **RESTful Routing**: Rotas padrão REST
+- ✅ **Form Validation**: Validação no Controller
+- ✅ **Eloquent ORM**: Sem queries SQL raw
+
+---
+
+## 📋 Regras Arquiteturais
+
+### Controllers
+- ❌ NÃO acessar DB diretamente
+- ❌ NÃO ter lógica de negócio
+- ❌ NÃO instanciar Models manualmente
+- ✅ DEVEM validar requests
+- ✅ DEVEM chamar apenas Services
+- ✅ DEVEM retornar Responses
+
+### Services
+- ✅ DEVEM ter método `execute()`
+- ✅ DEVEM conter lógica de negócio
+- ❌ NÃO podem usar Request
+- ❌ NÃO podem usar Auth diretamente
+- ❌ NÃO podem retornar Response
+
+### Models
+- ✅ DEVEM conter apenas regras de domínio
+- ❌ NÃO DEVEM conter lógica de fluxo
+- ❌ NÃO DEVEM chamar Services
+
+---
+
+## 📈 Métricas Atuais
+
+| Métrica | Valor |
+|---------|-------|
+| Módulos | 1 (Product) |
+| Controllers | 1 (71 linhas) |
+| Services | 3 (45 linhas) |
+| Models | 1 (10 linhas) |
+| Code Smells | 0 |
+| Violações | 0 |
+| Documentação | 1.050+ linhas |
+| Diagramas | 7 |
+
+---
+
+## 🔧 Configuração
+
+### Arquivo de Regras: `antigravity/rules.yaml`
+Define padrões arquiteturais do projeto.
+
+### Arquivo de Comandos: `antigravity/commands/generate-module.yaml`
+Template para geração de módulos.
+
+### Agentes: `antigravity/agents/`
+Implementação dos agentes IA.
+
+---
+
+## 📚 Documentação Gerada
+
+Cada módulo possui:
+- `{Module}.md` - Documentação técnica
+- `{Module}.diagram.md` - Diagramas Mermaid
+- `{Module}.validation.md` - Validação de código
+- `{Module}.architecture-analysis.md` - Análise arquitetural
+- `{Module}.code-review.md` - Code review automático
+
+---
+
+## 🎯 Próximos Passos
+
+- [ ] Implementar testes unitários
+- [ ] Considerar Form Request classes
+- [ ] Implementar Policy classes
+- [ ] Adicionar Resource classes
+- [ ] Gerar novos módulos (User, Category, Order, etc.)
+- [ ] Integração contínua de auditorias
+
+---
+
+## 📝 Notas Importantes
+
+1. **Sempre rode a auditoria** antes de fazer merge de novo código
+2. **Mantenha os agentes atualizados** com suas regras
+3. **Use o padrão Service-per-Action** em todos os módulos
+4. **Documentação é código** - mantém automático
+
+---
+
+## 📞 Suporte
+
+Para dúvidas sobre arquitetura ou uso dos agentes, consulte:
+- `docs/modules/` - Documentação de módulos
+- `antigravity/rules.yaml` - Regras do projeto
+- `antigravity/agents/` - Definição dos agentes
+
+---
+
+**Última Atualização**: 22 de janeiro de 2026  
+**Status**: 🟢 Produção - Saudável  
+**Autor**: Meta-Agent & Development Team
+

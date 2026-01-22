@@ -1,0 +1,37 @@
+events:
+
+  module_created:
+    description: Novo módulo Laravel criado
+    run:
+      - generate-module-agent
+      - architecture-guardian
+      - module-documenter
+      - mermaid-diagram-agent
+
+  service_changed:
+    description: Service alterado
+    run:
+      - architecture-guardian
+      - doc-sync-agent
+      - mermaid-diagram-agent
+
+  controller_changed:
+    description: Controller alterado
+    run:
+      - architecture-guardian
+      - doc-sync-agent
+
+  pull_request:
+    description: Revisão antes de merge
+    run:
+      - pr-reviewer
+      - architecture-guardian
+
+  project_changed:
+    description: Mudanças múltiplas detectadas no projeto
+    scope: full-project
+    run:
+      - architecture-guardian
+      - doc-sync-agent
+      - mermaid-diagram-agent
+      - module-documenter
