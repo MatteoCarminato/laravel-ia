@@ -6,90 +6,251 @@ inputs:
   module:
     type: string
     required: true
-    example: Imovel
+    example: City
 
 derived:
   module_plural: pluralize(module)
   module_snake: snake_case(module)
-  module_namespace: App\\Services\\{module}
 
 steps:
 
-  # 1️⃣ Model + Migration + Factory + Seeder
-  - artisan:
-      run: make:model {module} -mfs
+# 1️⃣ Model + Migration + Factory + Seeder
+- artisan:
+    run: make:model {module} -mfs
 
-  # 2️⃣ Resource Controller
-  - artisan:
-      run: make:controller {module}Controller --resource
+# 2️⃣ Form Requests
+- artisan:
+    run: make:request Store{module}Request
 
-  # 3️⃣ Create Services Folder
-  - filesystem:
-      mkdir: app/Services/{module}
+- artisan:
+    run: make:request Update{module}Request
 
-  # 4️⃣ Create Store Service
-  - filesystem:
-      create_file:
-        path: app/Services/{module}/Store{module}Service.php
-        content: |
-          <?php
+# 3️⃣ Services Folder
+- filesystem:
+    mkdir: app/Services/{module}
 
-          namespace App\Services\{module};
+# 4️⃣ List Service
+- filesystem:
+    create_file:
+      path: app/Services/{module}/List{module}Service.php
+      content: |
+        <?php
 
-          use App\Models\{module};
+        namespace App\Services\{module};
 
-          class Store{module}Service
-          {
-              public function execute(array $data)
-              {
-                  return {module}::create($data);
-              }
-          }
+        use App\Models\{module};
+        use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
-  # 5️⃣ Create Update Service
-  - filesystem:
-      create_file:
-        path: app/Services/{module}/Update{module}Service.php
-        content: |
-          <?php
+        class List{module}Service
+        {
+            public function execute(): LengthAwarePaginator
+            {
+                return {module}::paginate(15);
+            }
+        }
 
-          namespace App\Services\{module};
+# 5️⃣ Store Service
+- filesystem:
+    create_file:
+      path: app/Services/{module}/Store{module}Service.php
+      content: |
+        <?php
 
-          use App\Models\{module};
+        namespace App\Services\{module};
 
-          class Update{module}Service
-          {
-              public function execute({module} ${module_snake}, array $data)
-              {
-                  ${module_snake}->update($data);
+        use App\Models\{module};
 
-                  return ${module_snake};
-              }
-          }
+        class Store{module}Service
+        {
+            public function execute(array $data): {module}
+            {
+                return {module}::create($data);
+            }
+        }
 
-  # 6️⃣ Create Delete Service
-  - filesystem:
-      create_file:
-        path: app/Services/{module}/Delete{module}Service.php
-        content: |
-          <?php
+# 6️⃣ Update Service
+- filesystem:
+    create_file:
+      path: app/Services/{module}/Update{module}Service.php
+      content: |
+        <?php
 
-          namespace App\Services\{module};
+        namespace App\Services\{module};
 
-          use App\Models\{module};
+        use App\Models\{module};
 
-          class Delete{module}Service
-          {
-              public function execute({module} ${module_snake})
-              {
-                  ${module_snake}->delete();
-              }
-          }
+        class Update{module}Service
+        {
+            public function execute({module} ${module_snake}, array $data): {module}
+            {
+                ${module_snake}->update($data);
 
-  # 7️⃣ Update Routes
-  - filesystem:
-      append:
-        path: routes/web.php
-        content: |
-          
-          Route::resource('{module_plural}', \App\Http\Controllers\{module}Controller::class);
+                return ${module_snake};
+            }
+        }
+
+# 7️⃣ Delete Service
+- filesystem:
+    create_file:
+      path: app/Services/{module}/Delete{module}Service.php
+      content: |
+        <?php
+
+        namespace App\Services\{module};
+
+        use App\Models\{module};
+
+        class Delete{module}Service
+        {
+            public function execute({module} ${module_snake}): void
+            {
+                ${module_snake}->delete();
+            }
+        }
+
+# 8️⃣ Controller (THIN — 100% compliant)
+- filesystem:
+    create_file:
+      path: app/Http/Controllers/{module}Controller.php
+      content: |
+        <?php
+
+        namespace App\Http\Controllers;
+
+        use App\Models\{module};
+        use App\Http\Requests\Store{module}Request;
+        use App\Http\Requests\Update{module}Request;
+        use App\Services\{module}\List{module}Service;
+        use App\Services\{module}\Store{module}Service;
+        use App\Services\{module}\Update{module}Service;
+        use App\Services\{module}\Delete{module}Service;
+
+        class {module}Controller extends Controller
+        {
+            public function index(List{module}Service $service)
+            {
+                ${module_plural} = $service->execute();
+
+                return view('{module_plural}.index', compact('{module_plural}'));
+            }
+
+            public function create()
+            {
+                return view('{module_plural}.create');
+            }
+
+            public function store(
+                Store{module}Request $request,
+                Store{module}Service $service
+            ) {
+                $service->execute($request->validated());
+
+                return redirect()
+                    ->route('{module_plural}.index')
+                    ->with('success', '{module} criado com sucesso');
+            }
+
+            public function edit({module} ${module_snake})
+            {
+                return view('{module_plural}.edit', compact('{module_snake}'));
+            }
+
+            public function update(
+                Update{module}Request $request,
+                {module} ${module_snake},
+                Update{module}Service $service
+            ) {
+                $service->execute(${module_snake}, $request->validated());
+
+                return redirect()
+                    ->route('{module_plural}.index')
+                    ->with('success', '{module} atualizado com sucesso');
+            }
+
+            public function destroy(
+                {module} ${module_snake},
+                Delete{module}Service $service
+            ) {
+                $service->execute(${module_snake});
+
+                return redirect()
+                    ->route('{module_plural}.index')
+                    ->with('success', '{module} removido com sucesso');
+            }
+        }
+
+# 9️⃣ Views
+- filesystem:
+    mkdir: resources/views/{module_plural}
+
+- filesystem:
+    create_file:
+      path: resources/views/{module_plural}/index.blade.php
+      content: |
+        <h1>{module_plural}</h1>
+
+        <a href="{{ route('{module_plural}.create') }}">Novo</a>
+
+        <ul>
+            @foreach (${module_plural} as ${module_snake})
+                <li>
+                    {{ ${module_snake}->name }}
+
+                    <a href="{{ route('{module_plural}.edit', ${module_snake}) }}">Editar</a>
+
+                    <form method="POST" action="{{ route('{module_plural}.destroy', ${module_snake}) }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit">Excluir</button>
+                    </form>
+                </li>
+            @endforeach
+        </ul>
+
+        {{ ${module_plural}->links() }}
+
+- filesystem:
+    create_file:
+      path: resources/views/{module_plural}/create.blade.php
+      content: |
+        <h1>Novo {module}</h1>
+
+        <form method="POST" action="{{ route('{module_plural}.store') }}">
+            @csrf
+            @include('{module_plural}._form')
+            <button type="submit">Salvar</button>
+        </form>
+
+- filesystem:
+    create_file:
+      path: resources/views/{module_plural}/edit.blade.php
+      content: |
+        <h1>Editar {module}</h1>
+
+        <form method="POST" action="{{ route('{module_plural}.update', ${module_snake}) }}">
+            @csrf
+            @method('PUT')
+            @include('{module_plural}._form')
+            <button type="submit">Atualizar</button>
+        </form>
+
+- filesystem:
+    create_file:
+      path: resources/views/{module_plural}/_form.blade.php
+      content: |
+        <div>
+            <label>Nome</label>
+            <input
+                type="text"
+                name="name"
+                value="{{ old('name', ${module_snake}->name ?? '') }}"
+            >
+        </div>
+
+# 🔟 Routes
+- filesystem:
+    append:
+      path: routes/web.php
+      content: |
+
+        Route::resource('{module_plural}', \App\Http\Controllers\{module}Controller::class);

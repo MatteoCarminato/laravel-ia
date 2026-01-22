@@ -1,22 +1,25 @@
 workflows:
 
   generate-module:
-    description: Cria módulo completo Laravel
+    description: Cria módulo completo Laravel (Web)
+    scope: single-module
     steps:
       - generate-module-agent
-      - architecture-guardian
+      - architecture-guardian: enforce
       - module-documenter
       - mermaid-diagram-agent
 
   review-module:
     description: Revisa módulo existente
+    scope: single-module
     steps:
-      - architecture-guardian
+      - architecture-guardian: enforce
       - pr-reviewer
       - module-documenter
 
   sync-docs:
     description: Sincroniza documentação com código
+    scope: full-project
     steps:
       - doc-sync-agent
       - mermaid-diagram-agent
@@ -25,7 +28,7 @@ workflows:
     description: Auditoria completa do projeto
     scope: full-project
     steps:
-      - architecture-guardian
+      - architecture-guardian: full-scan
       - doc-sync-agent
       - mermaid-diagram-agent
       - module-documenter

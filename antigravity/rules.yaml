@@ -16,12 +16,21 @@ controllers:
   rules:
     - Controllers must not contain business logic
     - Controllers may only:
-        - validate request data
+        - validate request data (via FormRequest)
         - call a Service execute() method
-        - return response
+        - return view or redirect response
     - Controllers must NOT:
         - access the database directly
         - contain conditionals related to business rules
+    - Controllers SHOULD:
+      - Prefer FormRequest over Request for validation
+
+requests:
+  type: form-request
+  rules:
+    - Controllers MUST use Store{Module}Request for store
+    - Controllers MUST use Update{Module}Request for update
+    - Controllers MUST NOT validate inline
 
 services:
   philosophy: fat
@@ -66,3 +75,9 @@ constraints:
     - Repository
     - Action classes outside Services
     - Static service methods
+
+views:
+  engine: blade
+  rules:
+    - Controllers MUST return views for web routes
+    - JSON responses only allowed in API routes
