@@ -1,0 +1,17 @@
+controllers:
+  forbid:
+    - DB::
+    - Model::
+    - new .*Model
+services:
+  must_have:
+    - method: execute
+  forbid:
+    - Request
+    - Auth::
+models:
+  forbid:
+    - Service
+routes:
+  forbid:
+    - function (

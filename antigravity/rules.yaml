@@ -1,0 +1,68 @@
+project:
+  framework: laravel
+  version: latest
+  language: php
+
+architecture:
+  pattern: service-per-use-case
+  flow:
+    - route
+    - controller
+    - service
+    - model
+
+controllers:
+  philosophy: thin
+  rules:
+    - Controllers must not contain business logic
+    - Controllers may only:
+        - validate request data
+        - call a Service execute() method
+        - return response
+    - Controllers must NOT:
+        - access the database directly
+        - contain conditionals related to business rules
+
+services:
+  philosophy: fat
+  location: app/Services
+  naming:
+    store: Store{Module}Service
+    update: Update{Module}Service
+    delete: Delete{Module}Service
+    show: Show{Module}Service
+    list: List{Module}Service
+  method:
+    name: execute
+    visibility: public
+  rules:
+    - One service per action
+    - One public method per service
+    - Business logic lives ONLY here
+    - Services may interact with Eloquent models directly
+
+models:
+  orm: eloquent
+  rules:
+    - No business logic inside models
+    - Models only define:
+        - fillable / casts / relationships
+
+routing:
+  type: resource
+  file: routes/web.php
+  conventions:
+    plural: true
+    snake_case: true
+
+database:
+  migrations: true
+  factories: true
+  seeders: true
+
+constraints:
+  forbidden:
+    - DTO
+    - Repository
+    - Action classes outside Services
+    - Static service methods

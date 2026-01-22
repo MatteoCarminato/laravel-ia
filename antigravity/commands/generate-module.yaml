@@ -1,0 +1,95 @@
+command:
+  name: generate-module
+  description: Generate a full Laravel module using Service-per-Action architecture
+
+inputs:
+  module:
+    type: string
+    required: true
+    example: Imovel
+
+derived:
+  module_plural: pluralize(module)
+  module_snake: snake_case(module)
+  module_namespace: App\\Services\\{module}
+
+steps:
+
+  # 1️⃣ Model + Migration + Factory + Seeder
+  - artisan:
+      run: make:model {module} -mfs
+
+  # 2️⃣ Resource Controller
+  - artisan:
+      run: make:controller {module}Controller --resource
+
+  # 3️⃣ Create Services Folder
+  - filesystem:
+      mkdir: app/Services/{module}
+
+  # 4️⃣ Create Store Service
+  - filesystem:
+      create_file:
+        path: app/Services/{module}/Store{module}Service.php
+        content: |
+          <?php
+
+          namespace App\Services\{module};
+
+          use App\Models\{module};
+
+          class Store{module}Service
+          {
+              public function execute(array $data)
+              {
+                  return {module}::create($data);
+              }
+          }
+
+  # 5️⃣ Create Update Service
+  - filesystem:
+      create_file:
+        path: app/Services/{module}/Update{module}Service.php
+        content: |
+          <?php
+
+          namespace App\Services\{module};
+
+          use App\Models\{module};
+
+          class Update{module}Service
+          {
+              public function execute({module} ${module_snake}, array $data)
+              {
+                  ${module_snake}->update($data);
+
+                  return ${module_snake};
+              }
+          }
+
+  # 6️⃣ Create Delete Service
+  - filesystem:
+      create_file:
+        path: app/Services/{module}/Delete{module}Service.php
+        content: |
+          <?php
+
+          namespace App\Services\{module};
+
+          use App\Models\{module};
+
+          class Delete{module}Service
+          {
+              public function execute({module} ${module_snake})
+              {
+                  ${module_snake}->delete();
+              }
+          }
+
+  # 7️⃣ Update Routes
+  - filesystem:
+      append:
+        path: routes/web.php
+        content: |
+          
+          Route::resource('{module_plural}', \App\Http\Controllers\{module}Controller::class);

@@ -1,0 +1,5 @@
+- Controller > 150 linhas
+- Service com mais de uma responsabilidade
+- if encadeado excessivo
+- Query duplicada
+- Nome genérico (handle, process, doStuff)
